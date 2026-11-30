@@ -8,7 +8,7 @@
 import { loadAll, walkBlocks } from './lib/loadContent.mjs';
 import { runTestsSync } from '../src/execution/compare.js';
 
-const { modules, problems, assessments, roadmap } = await loadAll();
+const { modules, problems, assessments, roadmap, overviews } = await loadAll();
 const errors = [];
 const warn = [];
 const err = (where, msg) => errors.push(`  ✗ ${where}: ${msg}`);
@@ -25,7 +25,20 @@ for (const t of roadmap.TOPICS) {
   for (const d of t.prerequisites) if (!topicIds.has(d)) err('roadmap', `${t.id} depends on unknown topic ${d}`);
   if (t.module && !modules.some((m) => m.data.id === t.module)) err('roadmap', `${t.id} points to missing module ${t.module}`);
   if (t.coveredIn && !topicIds.has(t.coveredIn.topic)) err('roadmap', `${t.id} coveredIn unknown topic`);
+  if (!t.module) {
+    const o = overviews[t.id];
+    if (!o) err('overviews', `${t.id} has no module and no overview`);
+    else {
+      if (!o.definition) err('overviews', `${t.id}: missing definition`);
+      if (!Array.isArray(o.points) || o.points.length < 3) err('overviews', `${t.id}: needs at least 3 points`);
+      if (!o.example?.code || !['main', 'class'].includes(o.example.run) || o.example.output == null) {
+        err('overviews', `${t.id}: example needs code, run ('main' or 'class') and output`);
+      }
+      if (o.table && o.table.rows.some((r) => r.length !== o.table.head.length)) err('overviews', `${t.id}: table row width differs from its head`);
+    }
+  }
 }
+for (const id of Object.keys(overviews)) if (!topicIds.has(id)) err('overviews', `overview for unknown topic ${id}`);
 
 // ---------- exercises ----------
 const exerciseIds = new Set();

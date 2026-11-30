@@ -55,14 +55,94 @@ function defineThemes(m) {
       { token: 'identifier', foreground: '9cdcfe' },
     ],
     colors: {
-      'editor.background': '#12161b',
-      'editor.lineHighlightBackground': '#1c2734',
-      'editorLineNumber.foreground': '#56606c',
-      'editorLineNumber.activeForeground': '#9cdcfe',
-      'editorGutter.background': '#12161b',
+      'editor.background': '#1e1e1e',
+      'editor.lineHighlightBackground': '#2a2d2e',
+      'editorLineNumber.foreground': '#858585',
+      'editorLineNumber.activeForeground': '#c6c6c6',
+      'editorGutter.background': '#1e1e1e',
+    },
+  });
+  // Darcula: the IntelliJ IDEA dark colour scheme.
+  m.editor.defineTheme('dsa-darcula', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: '', foreground: 'a9b7c6' },
+      { token: 'keyword', foreground: 'cc7832' },
+      { token: 'type.identifier', foreground: 'a9b7c6' },
+      { token: 'identifier', foreground: 'a9b7c6' },
+      { token: 'string', foreground: '6a8759' },
+      { token: 'string.escape', foreground: 'cc7832' },
+      { token: 'number', foreground: '6897bb' },
+      { token: 'comment', foreground: '808080', fontStyle: 'italic' },
+      { token: 'comment.doc', foreground: '629755', fontStyle: 'italic' },
+      { token: 'annotation', foreground: 'bbb529' },
+      { token: 'delimiter', foreground: 'cc7832' },
+      { token: 'delimiter.parenthesis', foreground: 'a9b7c6' },
+      { token: 'delimiter.square', foreground: 'a9b7c6' },
+      { token: 'delimiter.curly', foreground: 'a9b7c6' },
+      { token: 'delimiter.angle', foreground: 'a9b7c6' },
+      { token: 'operator', foreground: 'a9b7c6' },
+    ],
+    colors: {
+      'editor.background': '#2b2b2b',
+      'editor.foreground': '#a9b7c6',
+      'editor.lineHighlightBackground': '#323232',
+      'editor.lineHighlightBorder': '#323232',
+      'editor.selectionBackground': '#214283',
+      'editor.inactiveSelectionBackground': '#21428399',
+      'editor.selectionHighlightBackground': '#32593d',
+      'editor.wordHighlightBackground': '#344134',
+      'editor.wordHighlightStrongBackground': '#40332b',
+      'editor.findMatchBackground': '#32593d',
+      'editor.findMatchHighlightBackground': '#32593d99',
+      'editorCursor.foreground': '#bbbbbb',
+      'editorLineNumber.foreground': '#606366',
+      'editorLineNumber.activeForeground': '#a4a3a3',
+      'editorGutter.background': '#313335',
+      'editorIndentGuide.background1': '#373737',
+      'editorIndentGuide.activeBackground1': '#505050',
+      'editorWhitespace.foreground': '#404040',
+      'editorBracketMatch.background': '#3b514d',
+      'editorBracketMatch.border': '#3b514d',
+      'editorError.foreground': '#bc3f3c',
+      'editorWarning.foreground': '#be9117',
+      'editorWidget.background': '#3c3f41',
+      'editorWidget.border': '#5b5b5b',
+      'editorSuggestWidget.background': '#3c3f41',
+      'editorSuggestWidget.border': '#5b5b5b',
+      'editorSuggestWidget.foreground': '#bbbbbb',
+      'editorSuggestWidget.selectedBackground': '#0d293e',
+      'editorSuggestWidget.highlightForeground': '#cc7832',
+      'editorHoverWidget.background': '#3c3f41',
+      'editorHoverWidget.border': '#5b5b5b',
+      'scrollbarSlider.background': '#4e4e4e80',
+      'scrollbarSlider.hoverBackground': '#5a5a5aa0',
+      // IntelliJ does not colour bracket pairs: keep them in the plain text colour.
+      'editorBracketHighlight.foreground1': '#a9b7c6',
+      'editorBracketPairGuide.background1': '#3a3a3a',
+      'editorBracketPairGuide.activeBackground1': '#555555',
+      'editorBracketHighlight.foreground2': '#a9b7c6',
+      'editorBracketPairGuide.background2': '#3a3a3a',
+      'editorBracketPairGuide.activeBackground2': '#555555',
+      'editorBracketHighlight.foreground3': '#a9b7c6',
+      'editorBracketPairGuide.background3': '#3a3a3a',
+      'editorBracketPairGuide.activeBackground3': '#555555',
+      'editorBracketHighlight.foreground4': '#a9b7c6',
+      'editorBracketPairGuide.background4': '#3a3a3a',
+      'editorBracketPairGuide.activeBackground4': '#555555',
+      'editorBracketHighlight.foreground5': '#a9b7c6',
+      'editorBracketPairGuide.background5': '#3a3a3a',
+      'editorBracketPairGuide.activeBackground5': '#555555',
+      'editorBracketHighlight.foreground6': '#a9b7c6',
+      'editorBracketPairGuide.background6': '#3a3a3a',
+      'editorBracketPairGuide.activeBackground6': '#555555',
+      'editorBracketHighlight.unexpectedBracket.foreground': '#bc3f3c',
     },
   });
 }
+
+const MONACO_THEME = { light: 'dsa-light', dark: 'dsa-dark', darcula: 'dsa-darcula' };
 
 export default function MonacoEditor({ value, onChange, language, height, theme, readOnly, fontSize, markers, onFail }) {
   const editorRef = useRef(null);
@@ -108,7 +188,7 @@ export default function MonacoEditor({ value, onChange, language, height, theme,
       height={height}
       language={language}
       value={value}
-      theme={theme === 'dark' ? 'dsa-dark' : 'dsa-light'}
+      theme={MONACO_THEME[theme] || 'dsa-light'}
       beforeMount={defineThemes}
       onMount={(ed, m) => {
         mounted.current = true;
@@ -134,7 +214,7 @@ export default function MonacoEditor({ value, onChange, language, height, theme,
         scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
         overviewRulerLanes: 0,
         wordWrap: 'off',
-        bracketPairColorization: { enabled: true },
+        bracketPairColorization: { enabled: theme !== 'darcula' }, // IntelliJ does not colour brackets
         guides: { indentation: true, bracketPairs: true },
         autoClosingBrackets: 'always',
         autoClosingQuotes: 'always',

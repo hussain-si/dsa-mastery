@@ -13,14 +13,17 @@
     />
     <title>DSA Mastery</title>
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Apply the saved app and code themes before first paint to avoid a flash.
       (function () {
         try {
           var t = localStorage.getItem('dsa.theme') || 'system';
           if (t === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', t);
+          var c = localStorage.getItem('dsa.codeTheme') || 'auto';
+          document.documentElement.setAttribute('data-code-theme', c === 'auto' ? t : c);
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-code-theme', 'light');
         }
       })();
     </script>

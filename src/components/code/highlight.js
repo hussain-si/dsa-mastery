@@ -50,7 +50,7 @@ export function tokenize(code, lang = 'java') {
         if (/^\s*\(/.test(rest)) type = 'method';
         else if (/^[A-Z]/.test(ident)) type = 'type';
       }
-    } else if (m[8]) type = 'operator';
+    } else if (m[8]) type = text === ';' || text === ',' ? 'delimiter' : 'operator';
     tokens.push({ type, text });
   }
   return tokens;

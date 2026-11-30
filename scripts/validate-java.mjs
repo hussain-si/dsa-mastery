@@ -27,7 +27,7 @@ if (!hasJdk()) {
   process.exit(2);
 }
 
-const { modules, problems } = await loadAll();
+const { modules, problems, overviews } = await loadAll();
 const runs = []; // { cls, where, expected, throws }
 const compiles = []; // { cls, where }
 const sources = new Map(); // cls -> { where, offset }
@@ -69,6 +69,9 @@ for (const { file, data: mod } of modules) {
   for (const ex of mod.exercises) {
     if (ex.type === 'predict' && ex.run) addRun(`${file} › exercise ${ex.id}`, ex.code, ex.run, ex.answer, ex.throws);
   }
+}
+for (const [id, o] of Object.entries(overviews)) {
+  addRun(`overviews.js › ${id}`, o.example.code, o.example.run, o.example.output);
 }
 // ---------- Solution tests: run each Java solution on the problem's test cases ----------
 function parseSignature(sig) {

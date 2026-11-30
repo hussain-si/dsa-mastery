@@ -46,18 +46,18 @@
   cursor: pointer;
 }
 .code-line.clickable:hover {
-  background: var(--surface-3);
+  background: var(--code-hover);
 }
 .code-line.selected {
-  background: var(--warning-weak);
+  background: var(--code-sel-bg);
   box-shadow: inset 2px 0 0 var(--warning);
 }
 .code-line.bad {
-  background: var(--danger-weak);
+  background: var(--code-bad-bg);
   box-shadow: inset 2px 0 0 var(--danger);
 }
 .code-line.good {
-  background: var(--success-weak);
+  background: var(--code-good-bg);
   box-shadow: inset 2px 0 0 var(--success);
 }
 .code-gutter {
@@ -94,19 +94,20 @@
 .tok-type { color: var(--tok-type); }
 .tok-string { color: var(--tok-string); }
 .tok-number { color: var(--tok-number); }
-.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-comment { color: var(--tok-comment); font-style: var(--tok-comment-style); }
 .tok-annotation { color: var(--tok-annotation); }
 .tok-method { color: var(--tok-method); }
 .tok-operator { color: var(--tok-operator); }
+.tok-delimiter { color: var(--tok-delimiter); }
 
 /* Inline blank inputs in fill-in-the-blank code */
 .blank-input {
   font-family: var(--font-code);
   font-size: var(--fs-code);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--code-input-border);
   border-bottom: 2px solid var(--accent);
   border-radius: 3px;
-  background: var(--surface);
+  background: var(--code-input-bg);
   padding: 0 5px;
   height: 21px;
   min-width: 60px;
@@ -114,11 +115,11 @@
 }
 .blank-input.correct {
   border-color: var(--success);
-  background: var(--success-weak);
+  background: var(--code-good-bg);
 }
 .blank-input.wrong {
   border-color: var(--danger);
-  background: var(--danger-weak);
+  background: var(--code-bad-bg);
 }
 
 /* Editor */
@@ -155,6 +156,7 @@
   font-family: var(--font-code);
   font-size: 12.5px;
   background: var(--code-bg);
+  color: var(--code-console);
   border: 1px solid var(--code-border);
   border-radius: var(--radius);
   padding: 8px 10px;
@@ -163,9 +165,9 @@
   overflow: auto;
   margin: 0;
 }
-.console .err { color: var(--danger); }
-.console .ok { color: var(--success); }
-.console .dim { color: var(--text-faint); }
+.console .err { color: var(--code-err); }
+.console .ok { color: var(--code-ok); }
+.console .dim { color: var(--code-dim); }
 
 /* Plain editor with syntax colours: transparent textarea over highlighted text */
 .hl-editor {
@@ -200,11 +202,11 @@
   resize: none;
   color: transparent;
   background: transparent;
-  caret-color: var(--text);
+  caret-color: var(--code-caret);
   outline: none;
   height: 100%;
 }
 .hl-input::selection {
-  background: rgba(31, 95, 158, 0.25);
+  background: var(--code-selection);
   color: transparent;
 }

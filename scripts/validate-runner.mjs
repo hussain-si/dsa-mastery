@@ -6,7 +6,7 @@
 import { loadAll, walkBlocks } from './lib/loadContent.mjs';
 import { runJavaMain, runJavaTests } from '../src/execution/java/index.js';
 
-const { modules, problems } = await loadAll();
+const { modules, problems, overviews } = await loadAll();
 const fails = [];
 const norm = (s) =>
   String(s)
@@ -42,6 +42,7 @@ for (const { file, data: mod } of modules) {
   }
   for (const ex of mod.exercises) if (ex.type === 'predict' && ex.run) check(`${file} › ${ex.id}`, ex.code, ex.run, ex.answer);
 }
+for (const [id, o] of Object.entries(overviews)) check(`overviews.js › ${id}`, o.example.code, o.example.run, o.example.output);
 
 let solutionRuns = 0;
 for (const { file, data: p } of problems) {

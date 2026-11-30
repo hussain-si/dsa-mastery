@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { usePageTitle } from '../components/layout/AppShell.jsx';
 import { useData } from '../data/store.jsx';
 import CodeEditor from '../components/code/CodeEditor.jsx';
@@ -36,10 +37,12 @@ console.log(5 & 3, 5 | 3, 5 ^ 3, ~5, -16 >> 2, -16 >>> 28);
 export default function PlaygroundPage() {
   usePageTitle('Code Playground');
   const { data, actions } = useData();
+  // A topic page can open an example here (Run in Playground).
+  const incoming = useLocation().state;
   const [lang, setLang] = useState('java');
-  const [code, setCode] = useState(STARTERS);
+  const [code, setCode] = useState(() => (incoming?.code ? { ...STARTERS, java: incoming.code } : STARTERS));
   const [stdin, setStdin] = useState('');
-  const [title, setTitle] = useState('Untitled snippet');
+  const [title, setTitle] = useState(() => incoming?.title || 'Untitled snippet');
   const [currentId, setCurrentId] = useState({ java: null, javascript: null });
   const [out, setOut] = useState(null);
   const [running, setRunning] = useState(false);

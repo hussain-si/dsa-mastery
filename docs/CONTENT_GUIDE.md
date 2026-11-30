@@ -119,7 +119,24 @@ Common fields: `id`, `type`, `level`, `title`, `prompt?`, `hints?`, `explain` (s
 
 Every option needs `feedback`. The validator rejects options without it, because a bare "wrong" teaches nothing.
 
-## 4. Assessments
+## 4. Topic overviews
+
+Roadmap topics without a full module get an overview page from `src/content/overviews.js`, keyed by topic id:
+
+```js
+'linked-list': {
+  definition: 'One or two plain sentences.',
+  points: ['4-5 key points; inline code and **bold** work'],
+  table: { head: ['Operation', 'Time'], rows: [['insert at head', 'O(1)']] }, // optional
+  example: { title, run: 'main' | 'class', code, output },
+},
+```
+
+`run` works like lesson snippets: `'main'` is the body of `main`, `'class'` is class members (static methods, nested `static class` types, `main`). `npm run validate` requires an overview for every topic without a module and runs every example in the in-browser runner; `npm run validate:java` runs them with real Java. Both compare the printed output with `output`. The page's **Run in Playground** button opens the example as a full program.
+
+When you later write a full module for a topic, set `module` on the topic in `roadmap.js`; the overview is then no longer shown.
+
+## 5. Assessments
 
 ```js
 export default {
@@ -130,4 +147,4 @@ export default {
 }
 ```
 
-Scores: each question dimension is the fraction correct; implementation is 1 when the unseen problem is solved (JS tests passed or Java self-checked); correctness is the test pass ratio; explanation is the key-idea coverage. A pass requires the overall average ≥ `passing` **and** a solved implementation.
+Scores: each question dimension is the fraction correct; implementation is 1 when the unseen problem is solved (all tests pass in Java or JavaScript; a self-check is offered only when the code uses a Java feature the in-browser runner does not support); correctness is the test pass ratio; explanation is the key-idea coverage. A pass requires the overall average ≥ `passing` **and** a solved implementation.

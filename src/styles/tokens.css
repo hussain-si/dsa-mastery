@@ -58,21 +58,6 @@
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
   --shadow-md: 0 4px 14px rgba(16, 24, 40, 0.1);
   --focus: 0 0 0 2px #ffffff, 0 0 0 4px #4a86c5;
-
-  /* Code */
-  --code-bg: #f9fafb;
-  --code-border: #e1e4e8;
-  --code-text: #001080;
-  --code-line: #eef3fa;
-  --code-gutter: #9aa3ad;
-  --tok-keyword: #0000ff;
-  --tok-type: #267f99;
-  --tok-string: #a31515;
-  --tok-number: #098658;
-  --tok-comment: #008000;
-  --tok-annotation: #795e26;
-  --tok-method: #795e26;
-  --tok-operator: #444444;
 }
 
 :root[data-theme='dark'] {
@@ -105,18 +90,99 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
   --focus: 0 0 0 2px #0f1216, 0 0 0 4px #5b9bd8;
+}
 
-  --code-bg: #12161b;
-  --code-border: #262d36;
+/* Code colours (VS Code Light+ by default). They follow the code theme (Settings -> Code colours), which is
+   either the app theme or a fixed choice such as Darcula. */
+:root,
+:root[data-code-theme='light'] {
+  --code-bg: #f9fafb;
+  --code-border: #e1e4e8;
+  --code-text: #001080;
+  --code-line: #eef3fa;
+  --code-gutter: #9aa3ad;
+  --code-hover: #eaedf1;
+  --code-sel-bg: #fcf2dc;
+  --code-bad-bg: #fbe9e7;
+  --code-good-bg: #e5f3eb;
+  --code-input-bg: #ffffff;
+  --code-input-border: #c6ccd4;
+  --code-console: #1d2228;
+  --code-err: #b0281c;
+  --code-ok: #1d7348;
+  --code-dim: #848d98;
+  --code-caret: #1d2228;
+  --code-selection: rgba(31, 95, 158, 0.25);
+  --tok-keyword: #0000ff;
+  --tok-type: #267f99;
+  --tok-string: #a31515;
+  --tok-number: #098658;
+  --tok-comment: #008000;
+  --tok-comment-style: italic;
+  --tok-annotation: #795e26;
+  --tok-method: #795e26;
+  --tok-operator: #444444;
+  --tok-delimiter: #444444;
+}
+
+/* VS Code Dark+ */
+:root[data-code-theme='dark'] {
+  --code-bg: #1e1e1e;
+  --code-border: #333333;
   --code-text: #9cdcfe;
-  --code-line: #1c2734;
-  --code-gutter: #56606c;
+  --code-line: #2a2d2e;
+  --code-gutter: #858585;
+  --code-hover: #2a2d2e;
+  --code-sel-bg: #2c2412;
+  --code-bad-bg: #321a18;
+  --code-good-bg: #15281e;
+  --code-input-bg: #252526;
+  --code-input-border: #3c3c3c;
+  --code-console: #e4e7eb;
+  --code-err: #ec7468;
+  --code-ok: #57b884;
+  --code-dim: #6f7a87;
+  --code-caret: #e4e7eb;
+  --code-selection: rgba(91, 155, 216, 0.35);
   --tok-keyword: #569cd6;
   --tok-type: #4ec9b0;
   --tok-string: #ce9178;
   --tok-number: #b5cea8;
   --tok-comment: #6a9955;
+  --tok-comment-style: italic;
   --tok-annotation: #dcdcaa;
   --tok-method: #dcdcaa;
   --tok-operator: #d4d4d4;
+  --tok-delimiter: #d4d4d4;
+}
+
+/* Darcula (the IntelliJ IDEA dark scheme) */
+:root[data-code-theme='darcula'] {
+  --code-bg: #2b2b2b;
+  --code-border: #3c3f41;
+  --code-text: #a9b7c6;
+  --code-line: #323232;
+  --code-gutter: #606366;
+  --code-hover: #353739;
+  --code-sel-bg: #4a4a2a;
+  --code-bad-bg: #4a2a2a;
+  --code-good-bg: #2d4430;
+  --code-input-bg: #313335;
+  --code-input-border: #5a5d60;
+  --code-console: #bbbbbb;
+  --code-err: #ff6b68;
+  --code-ok: #8bb26e;
+  --code-dim: #808080;
+  --code-caret: #bbbbbb;
+  --code-selection: rgba(33, 66, 131, 0.65);
+  --tok-keyword: #cc7832;
+  --tok-type: #a9b7c6;
+  --tok-string: #6a8759;
+  --tok-number: #6897bb;
+  --tok-comment: #808080;
+  --tok-comment-style: italic;
+  --tok-annotation: #bbb529;
+  --tok-method: #ffc66d;
+  --tok-operator: #a9b7c6;
+  --tok-delimiter: #cc7832;
 }

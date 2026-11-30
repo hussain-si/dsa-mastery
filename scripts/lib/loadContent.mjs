@@ -24,7 +24,9 @@ export async function loadAll() {
   const problemFiles = await loadDir('problems');
   const assessmentFiles = await loadDir('assessments');
   const roadmap = await import(pathToFileURL(join(CONTENT_DIR, 'roadmap.js')).href);
+  const { OVERVIEWS: overviews } = await import(pathToFileURL(join(CONTENT_DIR, 'overviews.js')).href);
   return {
+    overviews,
     modules,
     problems: problemFiles.flatMap((f) => f.data.map((p) => ({ file: f.file, data: p }))),
     assessments: assessmentFiles.map((f) => ({ file: f.file, data: f.data })),

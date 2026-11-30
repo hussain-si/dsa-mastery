@@ -83,7 +83,7 @@ class EditorBoundary extends Component {
  * plain editor is used instead, so code is always highlighted.
  */
 export default function CodeEditor({ value, onChange, language = 'java', height = 320, readOnly = false, toolbar, markers }) {
-  const { settings, resolvedTheme } = useSettings();
+  const { settings, resolvedCodeTheme } = useSettings();
   const [failed, setFailed] = useState(false);
   const fontSize = settings.editorFontSize || 13;
   const plain = <PlainEditor value={value} onChange={onChange} height={height} readOnly={readOnly} fontSize={fontSize} language={language} />;
@@ -102,7 +102,7 @@ export default function CodeEditor({ value, onChange, language = 'java', height 
               onChange={onChange}
               language={language}
               height={height}
-              theme={resolvedTheme}
+              theme={resolvedCodeTheme}
               readOnly={readOnly}
               fontSize={fontSize}
               markers={markers}

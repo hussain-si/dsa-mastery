@@ -131,7 +131,7 @@ export default function AppShell({ children, onSignOut }) {
             ))}
           </nav>
           <div className="sidebar-footer">
-            <div className="bold" style={{ color: 'var(--text)' }}>
+            <div className="bold" style={{ color: 'var(--text)' }} title={session.email}>
               {session.displayName}
             </div>
             <div title={backend === 'supabase' ? supabaseUrlHost : 'Progress is saved in this browser only'}>

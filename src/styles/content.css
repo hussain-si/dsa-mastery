@@ -787,3 +787,28 @@ button.bit:hover {
 .login-card {
   width: min(440px, 100%);
 }
+
+/* Password field with a Show/Hide button */
+.input-with-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-with-action .input {
+  width: 100%;
+  padding-right: 58px;
+}
+.input-with-action .btn {
+  position: absolute;
+  right: 4px;
+}
+.login-note summary {
+  cursor: pointer;
+}
+.env-lines {
+  font-family: var(--font-code);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}

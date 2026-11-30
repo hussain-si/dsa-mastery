@@ -11,7 +11,7 @@ Built with React (Vite, JavaScript), plain CSS, and Supabase for persistence. It
 | Area | What it does |
 | --- | --- |
 | **Dashboard** | Continue Learning (opens the last unfinished lesson section), current topic, today's targets, real counts, weekly activity, recent activity |
-| **DSA Roadmap** | 5 stages, 41 topics, explicit prerequisites ("Requires: …", "Unlocks: …"), status per topic |
+| **DSA Roadmap** | 5 stages, 41 topics, explicit prerequisites ("Requires: …", "Unlocks: …"), status per topic. Topics without a full module have an overview page: a simple definition, key points, a cost table where useful, and a runnable Java example |
 | **Learn Concepts** | 7 complete modules: Arrays, Strings, HashMap, HashSet, Binary Search, Two Pointers, Bit Manipulation |
 | **Practice Problems** | 39 practice problems, basic → advanced, plus 7 hidden unseen assessment problems |
 | **Solution Explorer** | 117 solutions: brute force → optimal, code, dry runs, complexity, trade-offs, "when to use", and an explanation of why bit tricks are or are not valid |
@@ -19,7 +19,7 @@ Built with React (Vite, JavaScript), plain CSS, and Supabase for persistence. It
 | **Revision Center** | Easy / Understood / Needs Practice / Difficult / Revise Later, spaced intervals, "solve again without the solution" |
 | **My Notes** | Notes linked to topics/problems, plus bookmarks |
 | **Progress Analytics** | Computed only from recorded activity: solved independently vs with hints vs after the solution, streaks, consistency, revision completion |
-| **Settings** | Theme, editor, hint mode (adaptive / always / minimal), daily targets, export, reset, Supabase connection test |
+| **Settings** | Account (change password), theme, code colours (VS Code Light, VS Code Dark, Darcula), editor, hint mode (adaptive / always / minimal), daily targets, export, reset, Supabase connection test |
 
 ### How a module teaches
 
@@ -43,7 +43,7 @@ Code runs in a sandboxed Web Worker with a time limit, so infinite loops are sto
 
 **How it is verified.** `npm run validate` runs every lesson snippet and every Java solution through the in-browser runner and requires output identical to what real `javac`/`java` produced (`npm run validate:java` checks those expectations against a JDK). The workspace also has a JavaScript tab, and the Playground runs both languages.
 
-The editor is Monaco (bundled with the app, so it works offline): Java syntax colours, error squiggles from the compiler, and suggestions while typing. Typing `map.` lists `HashMap` methods with signatures; snippets include `sout`, `fori`, `foreach`, `main`, `freq` and `binarysearch`.
+The editor is Monaco (bundled with the app, so it works offline): Java syntax colours, error squiggles from the compiler, and suggestions while typing. **Settings → Code colours** switches the editor and all code examples between VS Code Light, VS Code Dark and Darcula (IntelliJ IDEA), or follows the app theme. Typing `map.` lists `HashMap` methods with signatures; snippets include `sout`, `fori`, `foreach`, `main`, `freq` and `binarysearch`.
 
 ### Content you can trust
 
@@ -75,6 +75,7 @@ npm run validate       # content structure, JS reference tests, in-browser Java 
 npm run validate:java  # compile/run Java snippets and solutions (JDK required)
 npm run db:seed        # regenerate supabase/seed.sql from src/content
 npm run check          # validate + build
+npm run hash-password  # print VITE_LOGIN_* lines for a fixed email + password login
 ```
 
 ---
@@ -105,9 +106,20 @@ Whenever you change content, run `npm run db:seed` and re-run `supabase/seed.sql
 
 Profile ids are UUIDs, and every RLS policy goes through one function, `public.app_profile_id()`. Moving to real authentication means redefining that function as `auth.uid()`, with no table changes.
 
-### About the sign-in screen
+### Signing in (email and password)
 
-The sign-in screen is **not authentication**. It only picks the local demo profile. With Supabase configured, RLS restricts the anon key to that single demo profile, but anyone who can open the deployed site has the anon key and can read or change that profile. Keep the deployment private, or follow [docs/SECURITY.md](docs/SECURITY.md) to enable Supabase Auth.
+The app has an email and password sign-in that does **not** use Supabase Auth. The password is never sent anywhere and never stored in plain text: only a salted PBKDF2-SHA256 hash (600,000 iterations) is kept. Nothing about the login is stored in Supabase.
+
+- **Locally, with no extra setup**, the first visit asks you to *create your login*. It is stored in that browser (`localStorage`). Settings → Account lets you change the password and shows the lines needed to use the same login elsewhere.
+- **For a fixed login** (the same on every device, and **required for a deployed site that uses Supabase**), set these variables. Generate them with `npm run hash-password -- you@example.com`, or copy them from Settings → Account:
+  ```bash
+  VITE_LOGIN_EMAIL=you@example.com
+  VITE_LOGIN_PASSWORD_HASH=pbkdf2-sha256:600000:…
+  VITE_LOGIN_NAME=Your name        # optional
+  ```
+  A production build with Supabase but without these variables shows setup instructions instead of letting each visitor create a login.
+
+**This is not real security.** The check runs in the browser, so someone with technical skill can bypass the screen, and the hash in the bundle can be attacked offline if the password is weak (use a long one). With Supabase configured, RLS restricts the public anon key to the single demo profile, but anyone who has that key can read or change it. Keep the deployment private (for example Vercel Deployment Protection), or follow [docs/SECURITY.md](docs/SECURITY.md) to enable Supabase Auth.
 
 ---
 
@@ -115,7 +127,7 @@ The sign-in screen is **not authentication**. It only picks the local demo profi
 
 1. Push the project to GitHub (see below).
 2. In Vercel: **Add New → Project**, import the repository. The framework preset is detected as **Vite** (`vercel.json` also sets the build command and output directory).
-3. Under **Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Production (and Preview if you want). Leave them out to deploy a browser-storage-only version.
+3. Under **Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Production (and Preview if you want), plus `VITE_LOGIN_EMAIL` and `VITE_LOGIN_PASSWORD_HASH` (see *Signing in*). Leave the Supabase variables out to deploy a browser-storage-only version.
 4. Deploy. `vercel.json` rewrites all routes to `index.html`, so deep links like `/learn/hashmap` work on refresh.
 
 Environment variables are compiled into the bundle at build time. Redeploy after changing them.
@@ -170,4 +182,4 @@ docs/                   security, content authoring, Java execution
 
 New modules and problems are content files. No component changes are needed, and the registry picks them up automatically. See [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md) for the formats, then run `npm run validate`, `npm run validate:java` and `npm run db:seed`.
 
-Topics in the roadmap without a module show an outline page (what to learn, prerequisites, what they unlock) and are clearly marked "Outline only".
+Topics in the roadmap without a module show an overview from `src/content/overviews.js` (definition, key points, a verified Java example, prerequisites and what they unlock) and are marked "Overview" on the roadmap.

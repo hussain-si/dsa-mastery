@@ -4,8 +4,10 @@
 
 | Concern | Current behaviour |
 | --- | --- |
-| Sign-in screen | **Not authentication.** It stores a display name and the fixed demo profile id in `localStorage`. It verifies nothing. |
-| Passwords | None are collected or stored anywhere. |
+| Sign-in screen | Email + password, checked **in the browser** (`src/data/auth.js`) against a salted hash. No Supabase Auth or other provider. It keeps casual visitors out of the screens; it is **not authentication**: the check can be bypassed with developer tools, and it does not protect the Supabase data. |
+| Passwords | Never sent anywhere and never stored in plain text or in Supabase. Only a PBKDF2-SHA256 hash (600,000 iterations, random 16-byte salt) is kept: in `VITE_LOGIN_PASSWORD_HASH` (which ends up in the public bundle) or in this browser's `localStorage`. A weak password can be guessed offline from that hash, so use a long one. Five wrong attempts pause sign-in for 30 seconds (a nuisance only, since it runs client-side). |
+| Sessions | Kept in `localStorage` (30 days, "Keep me signed in") or `sessionStorage` (12 hours). A session is tied to the current hash, so changing the password signs out other sessions. |
+| Deployed builds | A production build that uses Supabase requires `VITE_LOGIN_EMAIL` / `VITE_LOGIN_PASSWORD_HASH`; it will not let each visitor create their own login. |
 | Supabase keys | Only the anon (public) key is used in the browser. The app refuses `service_role` / `sb_secret_` keys (see `src/data/supabaseClient.js`). |
 | Content tables | Readable by anyone with the anon key; not writable through the API (no insert/update/delete grants or policies). |
 | User-data tables | RLS restricts the anon key to rows whose `profile_id = public.app_profile_id()`, which today is the demo profile. Other profiles' rows cannot be read or written. |
@@ -44,7 +46,7 @@ The schema was designed so this needs no table changes.
    -- …repeat for each user-data table…
    ```
 
-4. In the app, replace the local session (`src/data/session.js`) with `supabase.auth` (`signInWithOtp`, `onAuthStateChange`) and use `session.user.id` as `profileId`. Enable `persistSession: true` in `src/data/supabaseClient.js`. `DataProvider` already takes the profile id from the session, so nothing else changes.
+4. In the app, replace the browser-side sign-in (`src/data/auth.js`) with `supabase.auth` (`signInWithPassword` or `signInWithOtp`, `onAuthStateChange`) and use `session.user.id` as `profileId`. Enable `persistSession: true` in `src/data/supabaseClient.js`. `DataProvider` already takes the profile id from the session, so nothing else changes.
 
 ## Code execution
 

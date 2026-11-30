@@ -12,7 +12,8 @@
     "validate:java": "node scripts/validate-java.mjs",
     "db:seed": "node scripts/generate-seed.mjs",
     "check": "npm run validate && npm run build",
-    "validate:runner": "node scripts/validate-runner.mjs"
+    "validate:runner": "node scripts/validate-runner.mjs",
+    "hash-password": "node scripts/hash-password.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",

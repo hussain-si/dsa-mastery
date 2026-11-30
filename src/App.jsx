@@ -4,7 +4,7 @@ import AppShell from './components/layout/AppShell.jsx';
 import { Loading, ToastProvider } from './components/ui/index.jsx';
 import { SettingsProvider } from './data/settings.jsx';
 import { DataProvider, useData } from './data/store.jsx';
-import { endSession, getSession } from './data/session.js';
+import { endSession, getSession } from './data/auth.js';
 import { MODULES } from './content/index.js';
 import { computeMastery } from './data/selectors/mastery.js';
 import LoginPage from './pages/LoginPage.jsx';

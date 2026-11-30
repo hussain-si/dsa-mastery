@@ -25,7 +25,7 @@ function TopicCard({ t, data, isNext }) {
         ) : t.coveredIn ? (
           <Badge tone="outline">In {TOPIC_BY_ID[t.coveredIn.topic].title}</Badge>
         ) : (
-          <Badge>Outline only</Badge>
+          <Badge>Overview</Badge>
         )}
       </div>
       <span className="t-sum">{t.summary}</span>
@@ -58,7 +58,7 @@ export default function RoadmapPage() {
             <span className="dot done" /> Mastered
           </span>
           <span className="row">
-            <span className="dot" /> Outline only
+            <span className="dot" /> Overview
           </span>
         </div>
       </div>

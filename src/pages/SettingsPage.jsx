@@ -4,6 +4,7 @@ import { useData } from '../data/store.jsx';
 import { useSettings } from '../data/settings.jsx';
 import { supabase, supabaseConfigured, supabaseKeyRejected, supabaseUrlHost } from '../data/supabaseClient.js';
 import { Callout, ConfirmButton, Segmented, useToast } from '../components/ui/index.jsx';
+import { LOGIN_MODE, changeBrowserPassword, envLinesFor, getCredential, passwordProblem } from '../data/auth.js';
 
 function Row({ label, help, children }) {
   return (
@@ -28,6 +29,98 @@ function NumberInput({ value, onChange, min = 0, max = 20 }) {
       value={value}
       onChange={(e) => onChange(Math.max(min, Math.min(max, Number(e.target.value) || 0)))}
     />
+  );
+}
+
+function ChangePassword() {
+  const { notify } = useToast();
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const problem = passwordProblem(next) || (next !== confirm ? 'The new passwords do not match.' : null);
+    if (problem) return setError(problem);
+    setBusy(true);
+    setError('');
+    try {
+      await changeBrowserPassword(current, next);
+      notify('Password changed.', 'success');
+      setOpen(false);
+      setCurrent('');
+      setNext('');
+      setConfirm('');
+    } catch (err) {
+      setError(err.message || String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>
+        Change password
+      </button>
+    );
+  }
+  return (
+    <form onSubmit={submit} className="stack-sm" style={{ width: 260 }} noValidate>
+      <input className="input" type="password" placeholder="Current password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" aria-label="Current password" />
+      <input className="input" type="password" placeholder="New password (8+ characters)" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" aria-label="New password" />
+      <input className="input" type="password" placeholder="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" aria-label="Confirm new password" />
+      {error && (
+        <div className="xsmall" role="alert" style={{ color: 'var(--danger)' }}>
+          {error}
+        </div>
+      )}
+      <div className="row">
+        <button type="submit" className="btn btn-sm btn-primary" disabled={busy || !current || !next}>
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function EnvLines() {
+  const [show, setShow] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const cred = getCredential();
+  if (!cred) return null;
+  const text = envLinesFor(cred);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return show ? (
+    <div className="stack-sm" style={{ maxWidth: 360 }}>
+      <pre className="console env-lines">{text}</pre>
+      <div className="row">
+        <button type="button" className="btn btn-sm" onClick={copy}>
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={() => setShow(false)}>
+          Hide
+        </button>
+      </div>
+    </div>
+  ) : (
+    <button type="button" className="btn btn-sm" onClick={() => setShow(true)}>
+      Show lines
+    </button>
   );
 }
 
@@ -73,6 +166,43 @@ export default function SettingsPage() {
       </div>
 
       <div className="card mb-3">
+        <h3 className="mb-2">Account</h3>
+        <Row label="Signed in as" help={session.email}>
+          <span className="small bold">{session.displayName}</span>
+        </Row>
+        <Row
+          label="Where the login is kept"
+          help={
+            LOGIN_MODE === 'configured'
+              ? 'Set by this build (VITE_LOGIN_EMAIL and VITE_LOGIN_PASSWORD_HASH), so it is the same on every device that opens this site.'
+              : 'Stored in this browser as a salted hash. Other browsers and devices ask you to create a login of their own.'
+          }
+        >
+          <span className="badge badge-info">{LOGIN_MODE === 'configured' ? 'Deployment' : 'This browser'}</span>
+        </Row>
+        {LOGIN_MODE === 'browser' ? (
+          <>
+            <Row label="Password" help="You need your current password to set a new one.">
+              <ChangePassword />
+            </Row>
+            <Row
+              label="Use this login on Vercel or another computer"
+              help="Add these lines to Vercel's Environment Variables (and to .env.local to use the same login locally), then redeploy or restart. They contain a salted hash, never the password."
+            >
+              <EnvLines />
+            </Row>
+          </>
+        ) : (
+          <Row
+            label="Password"
+            help="To change it, run npm run hash-password, put the new value in VITE_LOGIN_PASSWORD_HASH (.env.local and Vercel), then restart or redeploy. Open sessions are signed out."
+          >
+            <span className="xsmall muted">Set by deployment</span>
+          </Row>
+        )}
+      </div>
+
+      <div className="card mb-3">
         <h3 className="mb-2">Display</h3>
         <Row label="Theme">
           <Segmented
@@ -86,13 +216,29 @@ export default function SettingsPage() {
             ]}
           />
         </Row>
-        <Row label="Code editor" help="Monaco loads from a CDN. Use the plain editor when offline or on slow devices.">
+        <Row
+          label="Code colours"
+          help="Colours for the editor and code examples. Match theme uses VS Code Light or VS Code Dark to follow the theme above; Darcula is the IntelliJ IDEA dark scheme."
+        >
+          <Segmented
+            ariaLabel="Code colours"
+            value={settings.codeTheme || 'auto'}
+            onChange={(v) => update({ codeTheme: v })}
+            options={[
+              { value: 'auto', label: 'Match theme' },
+              { value: 'light', label: 'VS Code Light' },
+              { value: 'dark', label: 'VS Code Dark' },
+              { value: 'darcula', label: 'Darcula' },
+            ]}
+          />
+        </Row>
+        <Row label="Code editor" help="Full: suggestions while typing and error squiggles (bundled with the app). Plain: a lighter coloured editor for slow devices.">
           <Segmented
             ariaLabel="Editor"
             value={settings.editor}
             onChange={(v) => update({ editor: v })}
             options={[
-              { value: 'monaco', label: 'Monaco' },
+              { value: 'monaco', label: 'Full' },
               { value: 'plain', label: 'Plain' },
             ]}
           />
@@ -197,11 +343,12 @@ export default function SettingsPage() {
         </Row>
       </div>
 
-      <Callout tone="warning" title="About the sign-in screen">
+      <Callout tone="warning" title="About the sign-in">
         <span className="small">
-          The sign-in screen is a convenience, not security. With Supabase configured, Row Level Security limits the anon key to the single demo profile, but
-          anyone who has the deployed URL (and therefore the public anon key) can read and modify that profile. Keep the deployment private, or add Supabase
-          Auth as described in docs/SECURITY.md; the schema already uses UUID profile ids so auth.uid() can replace the demo id.
+          The email and password check runs in the browser, so it is a convenience, not security. It keeps casual visitors out of the screens, but someone with
+          technical skill can bypass it. With Supabase configured, Row Level Security limits the public anon key to the single demo profile, and anyone who has
+          that key can read and modify it. For real protection, keep the deployment private (for example Vercel Deployment Protection) or add Supabase Auth as
+          described in docs/SECURITY.md.
         </span>
       </Callout>
     </div>

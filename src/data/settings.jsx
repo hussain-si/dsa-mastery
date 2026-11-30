@@ -7,6 +7,7 @@ const KEY = 'dsa.settings.v1';
 export const DEFAULT_SETTINGS = {
   theme: 'system', // 'light' | 'dark' | 'system'
   editor: 'monaco', // 'monaco' | 'plain'
+  codeTheme: 'auto', // 'auto' (follow the app theme) | 'light' | 'dark' | 'darcula'
   editorFontSize: 13,
   hintMode: 'adaptive', // 'adaptive' | 'always' | 'minimal'
   dailySections: 2,
@@ -43,6 +44,7 @@ export function SettingsProvider({ children }) {
   }, []);
 
   const resolvedTheme = settings.theme === 'system' ? sys : settings.theme;
+  const resolvedCodeTheme = ['light', 'dark', 'darcula'].includes(settings.codeTheme) ? settings.codeTheme : resolvedTheme;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', resolvedTheme);
@@ -52,6 +54,15 @@ export function SettingsProvider({ children }) {
       /* storage unavailable: theme still applies for this session */
     }
   }, [resolvedTheme, settings.theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-code-theme', resolvedCodeTheme);
+    try {
+      localStorage.setItem('dsa.codeTheme', settings.codeTheme || 'auto');
+    } catch {
+      /* storage unavailable */
+    }
+  }, [resolvedCodeTheme, settings.codeTheme]);
 
   const update = useCallback((patch) => {
     setSettings((s) => {
@@ -65,7 +76,7 @@ export function SettingsProvider({ children }) {
     });
   }, []);
 
-  const value = useMemo(() => ({ settings, update, resolvedTheme }), [settings, update, resolvedTheme]);
+  const value = useMemo(() => ({ settings, update, resolvedTheme, resolvedCodeTheme }), [settings, update, resolvedTheme, resolvedCodeTheme]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
