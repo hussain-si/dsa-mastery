@@ -1,0 +1,210 @@
+.code-block {
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  overflow: hidden;
+  margin: var(--sp-2) 0;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 3px 6px 3px 10px;
+  border-bottom: 1px solid var(--code-border);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  background: var(--surface-2);
+  min-height: 28px;
+}
+.code-head .lang {
+  font-family: var(--font-code);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.code-pre {
+  margin: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+  color: var(--code-text);
+  tab-size: 4;
+}
+.code-line {
+  display: flex;
+  padding-right: 12px;
+  min-height: 1.6em;
+}
+.code-line.hl {
+  background: var(--code-line);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.code-line.clickable {
+  cursor: pointer;
+}
+.code-line.clickable:hover {
+  background: var(--surface-3);
+}
+.code-line.selected {
+  background: var(--warning-weak);
+  box-shadow: inset 2px 0 0 var(--warning);
+}
+.code-line.bad {
+  background: var(--danger-weak);
+  box-shadow: inset 2px 0 0 var(--danger);
+}
+.code-line.good {
+  background: var(--success-weak);
+  box-shadow: inset 2px 0 0 var(--success);
+}
+.code-gutter {
+  flex: none;
+  width: 36px;
+  padding-right: 10px;
+  text-align: right;
+  color: var(--code-gutter);
+  user-select: none;
+}
+.code-text {
+  white-space: pre;
+  flex: 1;
+}
+.code-output {
+  border-top: 1px solid var(--code-border);
+  padding: 6px 12px;
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  white-space: pre-wrap;
+  background: var(--surface);
+}
+.code-output-label {
+  font-family: var(--font-text);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.tok-keyword { color: var(--tok-keyword); }
+.tok-type { color: var(--tok-type); }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-annotation { color: var(--tok-annotation); }
+.tok-method { color: var(--tok-method); }
+.tok-operator { color: var(--tok-operator); }
+
+/* Inline blank inputs in fill-in-the-blank code */
+.blank-input {
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  border: 1px solid var(--border-strong);
+  border-bottom: 2px solid var(--accent);
+  border-radius: 3px;
+  background: var(--surface);
+  padding: 0 5px;
+  height: 21px;
+  min-width: 60px;
+  color: var(--code-text);
+}
+.blank-input.correct {
+  border-color: var(--success);
+  background: var(--success-weak);
+}
+.blank-input.wrong {
+  border-color: var(--danger);
+  background: var(--danger-weak);
+}
+
+/* Editor */
+.editor-frame {
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.editor-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--code-border);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  flex-wrap: wrap;
+}
+.editor-fallback {
+  width: 100%;
+  border: none;
+  resize: vertical;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+  padding: 8px 12px;
+  tab-size: 4;
+  outline: none;
+}
+.console {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+}
+.console .err { color: var(--danger); }
+.console .ok { color: var(--success); }
+.console .dim { color: var(--text-faint); }
+
+/* Plain editor with syntax colours: transparent textarea over highlighted text */
+.hl-editor {
+  position: relative;
+  background: var(--code-bg);
+  font-family: var(--font-code);
+  line-height: 1.6;
+}
+.hl-layer,
+.hl-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.hl-layer {
+  color: var(--code-text);
+  pointer-events: none;
+  overflow: hidden;
+}
+.hl-input.editor-fallback {
+  resize: none;
+  color: transparent;
+  background: transparent;
+  caret-color: var(--text);
+  outline: none;
+  height: 100%;
+}
+.hl-input::selection {
+  background: rgba(31, 95, 158, 0.25);
+  color: transparent;
+}
